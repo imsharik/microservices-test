@@ -1,2 +1,2 @@
-com\example\test\MicroservicesTestApplication.class
-com\example\test\controller\TestController.class
+com/example/test/controller/TestController.class
+com/example/test/MicroservicesTestApplication.class
