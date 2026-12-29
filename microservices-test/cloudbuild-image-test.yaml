@@ -1,0 +1,28 @@
+
+steps:
+  # Step 1: Build the Spring Boot JAR
+  - name: 'maven:3.9.11-eclipse-temurin-21'
+    entrypoint: 'mvn'
+    dir: 'microservices-test'
+    args:
+      - 'clean'
+      - 'package'
+
+  # Step 2: Build Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    dir: 'microservices-test'
+    args:
+      - 'build'
+      - '-t'
+      - 'asia-south1-docker.pkg.dev/ecommerce-learning-518619/microservices-repo/microservices-test:$SHORT_SHA'
+      - '.'
+
+  # Step 3: Push image to Artifact Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - 'asia-south1-docker.pkg.dev/ecommerce-learning-518619/microservices-repo/microservices-test:$SHORT_SHA'
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+
