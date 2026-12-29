@@ -1,0 +1,26 @@
+
+steps:
+  # Step 1: Retrieve GKE cluster credentials
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: 'gcloud'
+    args:
+      - 'container'
+      - 'clusters'
+      - 'get-credentials'
+      - 'microservices-gke'
+      - '--zone'
+      - 'asia-south1-a'
+      - '--project'
+      - 'ecommerce-learning-518619'
+
+  # Step 2: Check Kubernetes API connectivity
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: 'kubectl'
+    args:
+      - 'get'
+      - 'deployment'
+      - 'microservices-test'
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+
