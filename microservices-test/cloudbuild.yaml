@@ -1,0 +1,9 @@
+
+steps:
+  # Step 1: Build the Spring Boot application and run tests
+  - name: 'maven:3.9.11-eclipse-temurin-21'
+    entrypoint: 'mvn'
+    args:
+      - 'clean'
+      - 'verify'
+
