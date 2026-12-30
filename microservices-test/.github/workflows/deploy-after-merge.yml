@@ -1,1 +1,45 @@
 
+name: Deploy to GKE after PR merge
+
+on:
+  pull_request:
+    types:
+      - closed
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    name: Trigger Google Cloud Build CD
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Checkout the merged commit
+      - name: Checkout merged code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+
+      # Step 2: Authenticate with Google Cloud using WIF
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      # Step 3: Install Google Cloud CLI
+      - name: Set up Google Cloud CLI
+        uses: google-github-actions/setup-gcloud@v3
+
+      # Step 4: Submit CD build
+      - name: Trigger Cloud Build CD
+        run: |
+          gcloud builds submit . \
+            --config=microservices-test/cloudbuild-cd.yaml \
+            --project=ecommerce-learning-518619 \
+            --region=asia-south1 \
+            --service-account=projects/ecommerce-learning-518619/serviceAccounts/cloud-build-deployer@ecommerce-learning-518619.iam.gserviceaccount.com
+
