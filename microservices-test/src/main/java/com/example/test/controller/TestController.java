@@ -17,4 +17,10 @@ public class TestController {
 		
 	}
 
+	@GetMapping("/testing")
+	public ResponseEntity<String> testing() {
+		return new ResponseEntity<>("Hello, testing only  ", HttpStatus.OK);
+		
+	}
+
 }
