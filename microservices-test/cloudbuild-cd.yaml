@@ -1,0 +1,59 @@
+
+steps:
+  # Step 1: Build the Spring Boot JAR
+  - name: 'maven:3.9.11-eclipse-temurin-21'
+    entrypoint: 'mvn'
+    dir: 'microservices-test'
+    args:
+      - 'clean'
+      - 'package'
+
+  # Step 2: Build Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    dir: 'microservices-test'
+    args:
+      - 'build'
+      - '-t'
+      - 'asia-south1-docker.pkg.dev/ecommerce-learning-518619/microservices-repo/microservices-test:$SHORT_SHA'
+      - '.'
+
+  # Step 3: Push Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - 'asia-south1-docker.pkg.dev/ecommerce-learning-518619/microservices-repo/microservices-test:$SHORT_SHA'
+
+  # Step 4: Retrieve GKE credentials
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: 'gcloud'
+    args:
+      - 'container'
+      - 'clusters'
+      - 'get-credentials'
+      - 'microservices-gke'
+      - '--zone'
+      - 'asia-south1-a'
+      - '--project'
+      - 'ecommerce-learning-518619'
+
+  # Step 5: Update Kubernetes Deployment
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: 'kubectl'
+    args:
+      - 'set'
+      - 'image'
+      - 'deployment/microservices-test'
+      - 'microservices-test=asia-south1-docker.pkg.dev/ecommerce-learning-518619/microservices-repo/microservices-test:$SHORT_SHA'
+
+  # Step 6: Verify rollout
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: 'kubectl'
+    args:
+      - 'rollout'
+      - 'status'
+      - 'deployment/microservices-test'
+      - '--timeout=180s'
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+
